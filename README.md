@@ -91,10 +91,13 @@ Design plans intended for human review are working documentation. Explain the de
   * Name classes, types, and data shapes/schema meaningfully; they are nouns
   * Namespaces are important in almost any codebase; they are the neighbourhoods of ideas with affinity to one another
   * Use the language of the domain. Code isn't English, but it is always nouns and verbs acting upon each other, and should read as such.
-  * Implicit understanding is bad.
-  * Messy dependencies are bad: if you can't make the code pretty, at least organize it into ugly little piles. Separate these piles with namespaces.
-  * But _try_ to keep the code pretty: extract methods, extract types and classes, find new abstractions, keep function/method lengths short, and work hard to **name things**.
-  * Wrap primitive types when doing so protects an invariant, distinguishes concepts that are easily confused, or gives domain behaviour a home. For example, a string is rarely a string. Within the domain, it has _semantics._ Don't wrap those semantics in functions that act on the string; wrap the string itself and colocate the semantic behaviour. You can always inline wrapped primitives later if they're superfluous.
+  * Read names at the call site. Could a reader predict what this operation does and what its result means? Qualify vague nouns and verbs with their domain role. Give surprising rules a sentence of explanation.
+* **Model the domain.** Look for concepts hiding in collections, flags, neighbouring variables and repeated parameter groups. Give a concept a meaningful type when it has rules of its own. Keep plain records for plain data.
+* **Tell, don't ask.** When a caller digs through another object's fields to make a decision, move the decision home. Let a shopping basket calculate its total. Let its caller forget how discounts work.
+  * A collection can own the rules for interpreting its members. An operation in progress can own the state shared by its steps. Give each a small vocabulary of its own.
+* **One level of abstraction per method.** Keep methods short. A reader should be able to skim the steps without decoding loops, conditions or data formats. Extract and name a decision even when it's used once.
+* **Parse, don't validate.** Parse external representations once at the boundary. Carry their meaning through the program in the resulting types.
+* **Functional core, imperative shell.** Keep decisions independent of I/O. Prefer returning a result to passing a partially built one through several functions that mutate it.
 * Embrace The Language.
   * Python, Ruby, C#, Java, Swift, TypeScript are all basically the same language (Java): use OOP with functional programming mixed in; good OOP code uses composition, pushing behaviour to leaf nodes of the object hierarchy, and intelligent type-based dispatch; inheritance is rarely useful
   * TypeScript can lean on the edges of the type system, especially if a legacy codebase calls for it
@@ -134,7 +137,7 @@ The code doesn't matter very much; it can be rewritten. A database schema or API
 * Use Red-Green-Refactor TDD in small steps. Design the API from the outside in.
   * Red: Run the test and confirm it fails for the intended reason.
   * Green: Write the simplest reasonable implementation that passes. Run the relevant tests.
-  * Refactor: Improve the implementation and tests together. Look for duplicated knowledge and clearer abstractions. Run the tests again.
+  * Refactor: Read down from the public entry point. Can you follow the operation without opening every method? Name hidden decisions, move misplaced behaviour, and inline abstractions that add a detour without explaining anything. Do the same for tests. Run them again.
 * Characterize unfamiliar behaviour with tests before refactoring. Preserve existing behaviour throughout the refactoring.
 * Keep each test focused on one behaviour. Make `Arrange, Act, Assert` easy to see.
   * Unit tests can often be as short as 2 or 3 lines long -- and should be, whenever possible.
@@ -177,6 +180,7 @@ The code doesn't matter very much; it can be rewritten. A database schema or API
 * Avoid unrelated cleanup, formatting churn, and gratuitous renaming.
 * Remove obsolete implementations when their replacements are complete.
 * Avoid configuration for hypothetical requirements and compatibility layers for consumers that have never existed.
+* Give the finished code a separate readability pass across the whole requested scope. Revisit the hardest methods, including ones you didn't touch. Can you name each responsibility and point to the object that owns it? Follow the calls down and check that the complexity hasn't simply moved.
 * Review the complete diff and verify behaviour through the program's normal entry points.
 * Say what you implemented, what you tested, and what you independently verified.
 

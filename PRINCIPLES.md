@@ -188,8 +188,9 @@ Internalize their principles and apply them with judgement.
   simultaneously.
 - Avoid intertwining concerns that can vary independently.
 - Prefer solutions that can be explained in ordinary language.
-- Introduce abstractions when they reduce overall complexity or
-  protect a meaningful boundary.
+- An abstraction can earn its keep by explaining one decision or
+  protecting a boundary, even without reuse. Weigh what it lets a
+  reader forget against the extra code they must navigate.
 - Allow duplication to exist temporarily while the correct
   abstraction becomes apparent.
 - Eliminate duplicated knowledge and independently maintained
