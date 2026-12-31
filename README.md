@@ -92,7 +92,7 @@ Design plans intended for human review are working documentation. Explain the de
   * Namespaces are important in almost any codebase; they are the neighbourhoods of ideas with affinity to one another
   * Use the language of the domain. Code isn't English, but it is always nouns and verbs acting upon each other, and should read as such.
   * Read names at the call site. Could a reader predict what this operation does and what its result means? Qualify vague nouns and verbs with their domain role. Give surprising rules a sentence of explanation.
-* **Model the domain.** Look for concepts hiding in collections, flags, neighbouring variables and repeated parameter groups. Give a concept a meaningful type when it has rules of its own. Keep plain records for plain data.
+* **Model the domain.** Look for concepts hiding in collections, flags, neighbouring variables and repeated parameter groups. Give a concept a type when it owns a rule or protects a distinction. For simpler ideas, a named variable, predicate or plain record often suffices.
 * **Tell, don't ask.** When a caller digs through another object's fields to make a decision, move the decision home. Let a shopping basket calculate its total. Let its caller forget how discounts work.
   * A collection can own the rules for interpreting its members. An operation in progress can own the state shared by its steps. Give each a small vocabulary of its own.
 * **One level of abstraction per method.** Keep methods short. A reader should be able to skim the steps without decoding loops, conditions or data formats. Extract and name a decision even when it's used once.
@@ -137,7 +137,7 @@ The code doesn't matter very much; it can be rewritten. A database schema or API
 * Use Red-Green-Refactor TDD in small steps. Design the API from the outside in.
   * Red: Run the test and confirm it fails for the intended reason.
   * Green: Write the simplest reasonable implementation that passes. Run the relevant tests.
-  * Refactor: Read down from the public entry point. Can you follow the operation without opening every method? Name hidden decisions, move misplaced behaviour, and inline abstractions that add a detour without explaining anything. Do the same for tests. Run them again.
+  * Refactor: Read down from the public entry point. Name hidden decisions and move misplaced behaviour. For each new abstraction, ask what its caller can now forget. Inline it if the answer is “nothing”. Do the same for tests. Run them again.
 * Characterize unfamiliar behaviour with tests before refactoring. Preserve existing behaviour throughout the refactoring.
 * Keep each test focused on one behaviour. Make `Arrange, Act, Assert` easy to see.
   * Unit tests can often be as short as 2 or 3 lines long -- and should be, whenever possible.
@@ -180,7 +180,7 @@ The code doesn't matter very much; it can be rewritten. A database schema or API
 * Avoid unrelated cleanup, formatting churn, and gratuitous renaming.
 * Remove obsolete implementations when their replacements are complete.
 * Avoid configuration for hypothetical requirements and compatibility layers for consumers that have never existed.
-* Give the finished code a separate readability pass across the whole requested scope. Revisit the hardest methods, including ones you didn't touch. Can you name each responsibility and point to the object that owns it? Follow the calls down and check that the complexity hasn't simply moved.
+* Give the finished code a separate readability pass across the whole requested scope. Revisit the hardest methods, including ones you didn't touch. Trace one rule from its caller to its owner. Look for domain decisions buried in I/O or formatting. Question layers that only copy fields or forward calls.
 * Review the complete diff and verify behaviour through the program's normal entry points.
 * Say what you implemented, what you tested, and what you independently verified.
 
