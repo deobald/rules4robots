@@ -183,3 +183,8 @@ The code doesn't matter very much; it can be rewritten. A database schema or API
 ## Principles and Canonical Works
 
 See [PRINCIPLES.md](./PRINCIPLES.md).
+
+## Tools
+
+See [TOOLS.md](./TOOLS.md)
+
