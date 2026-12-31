@@ -76,6 +76,8 @@ Design plans intended for human review are working documentation. Explain the de
 
 * Follow existing conventions for formatting, linting, type checking, and static analysis.
   * Where tooling is missing, prefer language defaults.
+  * Whitespace is good.
+  * If a linter/formatter is missing, add it. Again, prefer language defaults.
 * Monitors in the 2020s are wide. Prefer linting with wide line widths: 120 or 140 characters.
 
 ### Code Design
