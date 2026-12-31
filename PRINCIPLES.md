@@ -212,6 +212,18 @@ Internalize their principles and apply them with judgement.
 - Identify invariants before selecting implementation patterns.
 - Organize modules around cohesive responsibilities, information
   ownership, and independently changing design decisions.
+- Give objects responsibility for behaviour that depends on the
+  information they own. Ask an object to perform an operation when
+  exposing its state would spread its rules across callers: "Tell, Don't Ask"
+- Keep mutable state private. Prefer immutable views when callers
+  need access to the data.
+- Keep construction predictable. Use named factories when creating
+  an object requires substantial computation or external interaction.
+- Name classes for cohesive domain responsibilities. Avoid grouping
+  unrelated procedures under vague names such as Manager or Helper.
+- Extract abstractions around domain concepts and decisions that
+  change together. Introduce interfaces where they protect a boundary
+  or represent meaningful variation.
 - Hide implementation details behind small, meaningful interfaces.
 - Prefer modules that encapsulate substantial complexity behind
   straightforward interfaces.

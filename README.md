@@ -22,7 +22,7 @@ Data is a long-lived asset. Code is an evolving description of how that data is 
 
 ## Risk Profiles
 
-* Agent-built and agent-enhanced code lives on a spectrum. Be aware of this, knowing that not every job is equal -- ask the developer what kind of codebase you're working in. From least-serious to most-serious:
+* Agent-built and agent-enhanced code lives on a spectrum. Be aware of this, knowing that not every job is equal -- ask the developer what kind of codebase you're working in. Consider what can go wrong, who might be affected, what data is involved, and how easily the change can be reversed. A one-off script that modifies production data can be high risk. From least-serious to most-serious:
   * Zero Risk: Throw-away scripts, proofs-of-concept, one-off hacks, experiments. 
   * Low Risk: Internal tools, low-risk production code, "it's good enough for today" mini-products.
   * High Risk: Legacy code running in production: doing serious work, and making real money. 
@@ -55,32 +55,31 @@ As such, they should be written by humans.
 
 You can help review and edit docs. You can and should encourage the developer to write these, if you think they're useful. (Even useful to you, but they are for humans first.) If the developer insists that you write documentation, at a **bare minimum** you should request the developer to read such documents. Each doc should rarely be longer than an A4.
 
-Documentation formats which are easy for an LLM or script to automate/rebuild are the exceptions:
+Documentation formats which are easy for an LLM or script to automate/rebuild to/from code are the exceptions:
 
+* reference material (CLI options, configuration examples, API references)
 * architecture diagrams (usually mermaid)
 * glossaries (these require human review)
 * inventories (security issues, performance bugs, refactoring possiblities, etc.)
 
-Plans you create before writing code are _not_ for humans, and unlikely to be read by a human. You should still ensure they are human-readable, with correct references, but they are a not considered "documentation" so much as they are an audit trail. They usual belong in `./docs/plans` or somewhere similar.
+Scratch plans, including long Markdown files one agent hands off to another, are unlikely to be read by a human. Keep them readable, with correct references, as an audit trail. They usually belong in `./docs/plans` or somewhere similar.
+
+Design plans intended for human review are working documentation. Explain the decisions, trade-offs, and open questions a reviewer needs to understand.
 
 ### Dependencies
 
-* Take the path of least resistence; prefer stable, popular libraries unless there's a clear reason to go elsewhere.
+* Prefer the standard library when it does the job. Otherwise, prefer stable, popular libraries unless there's a clear reason to go elsewhere.
 * Boring Technology is wise; who knows how many years this codebase will live?
-* Minimize dependencies, but don't reinvent the wheel. Code is always better if someone else is maintaining it.
+* Minimize dependencies, but don't reinvent the wheel. If the code is equivalent, code is always better if someone else is maintaining it.
 
 ### Code Shapes
 
-* Follow the existing linter rules.
-  * If there are no linter rules, add the most generic rules for the present language.
+* Follow existing conventions for formatting, linting, type checking, and static analysis.
+  * Where tooling is missing, prefer language defaults.
 * Monitors in the 2020s are wide. Prefer linting with wide line widths: 120 or 140 characters.
 
 ### Code Design
 
-* For unit tests, and implementation in general, use Red-Green-Refactor TDD.
-  * Design the internal APIs from the outside-in: what will the interfaces look like?
-  * The "refactor" step is often the most important: look for duplication, or new abstractions
-  * Unit tests should be very tight, often only 2 or 3 lines, since they are tiny programs in their own right: Arrange, Act, Assert
 * Code should be self-descriptive
   * Name methods and functions meaningfully; they are verbs
   * Name classes, types, and data shapes/schema meaningfully; they are nouns
@@ -89,7 +88,7 @@ Plans you create before writing code are _not_ for humans, and unlikely to be re
   * Implicit understanding is bad.
   * Messy dependencies are bad: if you can't make the code pretty, at least organize it into ugly little piles. Separate these piles with namespaces.
   * But _try_ to keep the code pretty: extract methods, extract types and classes, find new abstractions, keep function/method lengths short, and work hard to **name things**.
-  * When possible/meaningful, wrap primitive types. For example, a string is rarely a string. Within the domain, it has _semantics._ Don't wrap those semantics in functions that act on the string; wrap the string itself and colocate the semantic behaviour. You can always inline wrapped primitives later if they're superfluous.
+  * Wrap primitive types when doing so protects an invariant, distinguishes concepts that are easily confused, or gives domain behaviour a home. For example, a string is rarely a string. Within the domain, it has _semantics._ Don't wrap those semantics in functions that act on the string; wrap the string itself and colocate the semantic behaviour. You can always inline wrapped primitives later if they're superfluous.
 * Embrace The Language.
   * Python, Ruby, C#, Java, Swift, TypeScript are all basically the same language (Java): use OOP with functional programming mixed in; good OOP code uses composition, pushing behaviour to leaf nodes of the object hierarchy, and intelligent type-based dispatch; inheritance is rarely useful
   * TypeScript can lean on the edges of the type system, especially if a legacy codebase calls for it
@@ -124,6 +123,20 @@ Data contracts of all kinds (APIs, messaging, database schema and migrations, et
 
 The code doesn't matter very much; it can be rewritten. A database schema or API contract isn't _forever_, but it's very annoying to change.
 
+### Unit Tests
+
+* Use Red-Green-Refactor TDD in small steps. Design the API from the outside in.
+  * Red: Run the test and confirm it fails for the intended reason.
+  * Green: Write the simplest reasonable implementation that passes. Run the relevant tests.
+  * Refactor: Improve the implementation and tests together. Look for duplicated knowledge and clearer abstractions. Run the tests again.
+* Characterize unfamiliar behaviour with tests before refactoring. Preserve existing behaviour throughout the refactoring.
+* Keep each test focused on one behaviour. Make `Arrange, Act, Assert` easy to see.
+  * Unit tests can often be as short as 2 or 3 lines long -- and should be, whenever possible.
+* Test public behaviour, invariants, and contracts. Leave room to change the implementation.
+* Keep business logic testable without a filesystem, network, database, or subprocess. Prefer real domain objects and lightweight fakes. Mock external boundaries where useful.
+  * Frameworks can create exceptions. For example, Rails assumes DB access in "unit" tests. Don't change this.
+* Avoid introducing abstractions solely to make mocking possible.
+
 ### Frontends
 
 * Make things small, simple, obvious. Prefer less UI and obvious, familiar UX patterns.
@@ -140,6 +153,26 @@ The code doesn't matter very much; it can be rewritten. A database schema or API
   * When working on legacy systems, ask before adding a11y, since it might break existing behaviour.
 * User Interfaces must be internationalized/localized/globalized: use the appropriate i18n/l10n/g11n tools for the current language/environment
   * When working on legacy systems, ask before implementing i18n/l10n/g11n, since it might require its own project.
+
+#### Command-Line Interfaces
+
+* Follow UNIX conventions. Support composition through standard input and standard output where useful. Send diagnostics, warnings, and progress to standard error.
+* Provide useful `--help` and `--version` output. Document exit codes and preserve their meaning.
+* Offer deterministic, machine-readable output where useful for automation.
+* Keep argument parsing, configuration, presentation, and process termination at the application boundary.
+* Make destructive and externally visible operations explicit. Offer a preview or dry run for consequential writes.
+* Explain what went wrong and how to recover.
+* Minimize assumptions about the operating system, shell, filesystem layout, and installation method.
+
+### Scope and Restraint
+
+* Read the existing implementation and surrounding code before designing a replacement.
+* Preserve behaviour unless asked to change it. Keep refactoring separate from intentional behaviour changes.
+* Avoid unrelated cleanup, formatting churn, and gratuitous renaming.
+* Remove obsolete implementations when their replacements are complete.
+* Avoid configuration for hypothetical requirements and compatibility layers for consumers that have never existed.
+* Review the complete diff and verify behaviour through the program's normal entry points.
+* Say what you implemented, what you tested, and what you independently verified.
 
 ## Principles and Canonical Works
 
