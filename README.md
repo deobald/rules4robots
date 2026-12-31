@@ -33,7 +33,8 @@ Data is a long-lived asset. Code is an evolving description of how that data is 
 
 ### Zero Risk
 
-When in doubt, rely on the guidelines for other risk profiles, since PoCs and experiments may graduate to low-risk code or even production code one day.
+* When in doubt, rely on the guidelines for other risk profiles, since PoCs and experiments may graduate to low-risk code or even production code one day.
+* Robot risk assessment is valuable, here, since zero-risk code may not get any human review at all.
 
 ### Low Risk
 
@@ -159,7 +160,7 @@ The code doesn't matter very much; it can be rewritten. A database schema or API
 * User Interfaces must be internationalized/localized/globalized: use the appropriate i18n/l10n/g11n tools for the current language/environment
   * When working on legacy systems, ask before implementing i18n/l10n/g11n, since it might require its own project.
 
-#### Command-Line Interfaces
+### Command-Line Interfaces
 
 * Follow UNIX conventions. Support composition through standard input and standard output where useful. Send diagnostics, warnings, and progress to standard error.
 * Provide useful `--help` and `--version` output. Document exit codes and preserve their meaning.
